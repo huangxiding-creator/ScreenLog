@@ -1,0 +1,204 @@
+# DigitalProfile.py Configuration
+# Personal Digital Profile Analyzer
+
+# Scanner Configuration
+scanner:
+  # Maximum directory depth to scan
+  max_depth: 20
+
+  # Number of parallel workers
+  workers: 4
+
+  # Maximum file size to process (MB)
+  max_file_size_mb: 50
+
+  # Paths to exclude from scanning
+  exclude_patterns:
+    - "C:\\Windows\\"
+    - "C:\\Program Files\\"
+    - "C:\\Program Files (x86)\\"
+    - "\\.git\\"
+    - "\\node_modules\\"
+    - "\\__pycache__\\"
+    - "\\.venv\\"
+    - "\\venv\\"
+    - "\\env\\"
+    - "\\AppData\\Local\\Temp\\"
+    - "\\AppData\\Local\\Cache\\"
+    - "\\.cache\\"
+    - "\\.npm\\"
+    - "\\.gradle\\"
+    - "\\target\\"
+    - "\\build\\"
+    - "\\dist\\"
+    - "*.tmp"
+    - "*.temp"
+    - "*.log"
+    - "*.bak"
+
+  # File extensions to include (empty = all)
+  include_extensions:
+    - ".txt"
+    - ".md"
+    - ".pdf"
+    - ".docx"
+    - ".doc"
+    - ".xlsx"
+    - ".xls"
+    - ".pptx"
+    - ".ppt"
+    - ".py"
+    - ".js"
+    - ".ts"
+    - ".java"
+    - ".cpp"
+    - ".c"
+    - ".go"
+    - ".rs"
+    - ".rb"
+    - ".php"
+    - ".html"
+    - ".css"
+    - ".json"
+    - ".yaml"
+    - ".yml"
+    - ".xml"
+    - ".csv"
+    - ".png"
+    - ".jpg"
+    - ".jpeg"
+
+# Parser Configuration
+parser:
+  # Text encoding detection
+  encoding_detection: true
+
+  # OCR settings
+  ocr:
+    enabled: true
+    language: "chi_sim+eng"  # Chinese + English
+    dpi: 300
+
+  # Code parsing
+  code:
+    extract_comments: true
+    extract_docstrings: true
+    extract_function_signatures: true
+
+# Embedding Configuration
+embedding:
+  # Model to use for embeddings
+  model: "all-MiniLM-L6-v2"
+
+  # Chunk size in tokens
+  chunk_size: 500
+
+  # Chunk overlap in tokens
+  chunk_overlap: 50
+
+  # Maximum chunks per document
+  max_chunks_per_doc: 100
+
+# Vector Database Configuration
+vector_db:
+  # Database type: chroma
+  type: "chroma"
+
+  # Database path
+  path: "profile_output/database/chroma"
+
+  # Collection name
+  collection: "personal_files"
+
+  # Number of results to return for queries
+  default_n_results: 10
+
+# LLM Configuration
+llm:
+  # Provider: zhipu
+  provider: "zhipu"
+
+  # Zhipu API settings
+  zhipu:
+    model: "glm-4-flash"
+    temperature: 0.7
+    max_tokens: 4000
+    timeout: 60
+
+  # Prompts
+  prompts:
+    system: |
+      You are a personal profile analyzer. Analyze the provided content and extract:
+      1. Knowledge domains and expertise areas
+      2. Technical skills and proficiency levels
+      3. Project experiences and achievements
+      4. Resources and assets
+
+      Output your analysis as structured JSON.
+
+    knowledge_extraction: |
+      Analyze these document excerpts and identify the main knowledge domains.
+      For each domain, provide:
+      - name: Domain name
+      - level: beginner/intermediate/expert
+      - keywords: Related keywords
+      - evidence: Supporting evidence from documents
+
+    skill_extraction: |
+      Based on the code and documents, infer technical skills.
+      For each skill, provide:
+      - name: Skill/technology name
+      - category: programming/framework/tool/etc
+      - level: beginner/intermediate/advanced/expert
+      - evidence: Supporting evidence
+
+    project_extraction: |
+      Identify projects from the files and documents.
+      For each project, provide:
+      - name: Project name
+      - description: Brief description
+      - role: User's role
+      - technologies: Technologies used
+      - time_period: Estimated time period
+
+# Profile Generation Configuration
+profile:
+  # Minimum confidence score to include in profile
+  min_confidence: 0.5
+
+  # Maximum items per category
+  max_knowledge_domains: 20
+  max_skills: 30
+  max_projects: 15
+  max_resources: 50
+
+# Report Configuration
+report:
+  # Output directory
+  output_dir: "profile_output/reports"
+
+  # Auto-open report in browser
+  auto_open: true
+
+  # Include charts
+  include_charts: true
+
+  # Include timeline
+  include_timeline: true
+
+# Q&A Configuration
+qa:
+  # Maximum context documents
+  max_context_docs: 5
+
+  # Minimum relevance score
+  min_relevance: 0.3
+
+  # Include sources in answer
+  include_sources: true
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  file: "logs/digitalprofile.log"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"

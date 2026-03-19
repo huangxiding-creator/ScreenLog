@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日工作总结 - {{ date }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header .date {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .header .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 20px;
+        }
+
+        .header .stat-item {
+            text-align: center;
+        }
+
+        .header .stat-value {
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        .header .stat-label {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .overview-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .overview-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .overview-card ul {
+            list-style: none;
+        }
+
+        .overview-card li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            font-size: 14px;
+        }
+
+        .overview-card li:last-child {
+            border-bottom: none;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #667eea;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -24px;
+            top: 20px;
+            width: 12px;
+            height: 12px;
+            background: #667eea;
+            border-radius: 50%;
+        }
+
+        .timeline-time {
+            font-size: 12px;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .timeline-content {
+            font-size: 14px;
+            color: #333;
+        }
+
+        .achievement-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .achievement-box h3 {
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .achievement-box ul {
+            list-style: none;
+        }
+
+        .achievement-box li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .achievement-box li:last-child {
+            border-bottom: none;
+        }
+
+        .meeting-summary {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .meeting-summary h4 {
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+
+        .meeting-summary .time {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .meeting-summary .participants {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .participant {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .hourly-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+        }
+
+        .hourly-link {
+            display: block;
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #333;
+            transition: all 0.2s;
+        }
+
+        .hourly-link:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .hourly-link.has-data {
+            border-left: 3px solid #28a745;
+        }
+
+        .chart-container {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .bar-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .bar-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bar-label {
+            width: 100px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .bar-container {
+            flex: 1;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        .bar-value {
+            width: 50px;
+            text-align: right;
+            font-size: 12px;
+            color: #333;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+            font-size: 12px;
+            border-top: 1px solid #f0f0f0;
+            background: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 每日工作总结</h1>
+            <div class="date">{{ date }}</div>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value">{{ total_hours }}</div>
+                    <div class="stat-label">工作时长</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ total_meetings }}</div>
+                    <div class="stat-label">会议数量</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ total_tasks }}</div>
+                    <div class="stat-label">完成任务</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ focus_score }}%</div>
+                    <div class="stat-label">专注度</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- 今日成就 -->
+            <div class="section">
+                <h2 class="section-title">🏆 今日成就</h2>
+                <div class="achievement-box">
+                    <h3>完成的主要工作</h3>
+                    <ul>
+                        {% for achievement in achievements %}
+                        <li>✅ {{ achievement }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 工作概览 -->
+            <div class="section">
+                <h2 class="section-title">📊 工作概览</h2>
+                <div class="overview-grid">
+                    <div class="overview-card">
+                        <h3>📝 文档工作</h3>
+                        <ul>
+                            {% for doc in documents %}
+                            <li>📄 {{ doc }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="overview-card">
+                        <h3>💻 编程工作</h3>
+                        <ul>
+                            {% for code in coding %}
+                            <li>🔧 {{ code }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="overview-card">
+                        <h3>🌐 浏览内容</h3>
+                        <ul>
+                            {% for browse in browsing %}
+                            <li>🔗 {{ browse }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 时间分布 -->
+            <div class="section">
+                <h2 class="section-title">⏰ 时间分布</h2>
+                <div class="chart-container">
+                    <div class="bar-chart">
+                        {% for item in time_distribution %}
+                        <div class="bar-item">
+                            <div class="bar-label">{{ item.label }}</div>
+                            <div class="bar-container">
+                                <div class="bar-fill" style="width: {{ item.percentage }}%"></div>
+                            </div>
+                            <div class="bar-value">{{ item.duration }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- 会议记录 -->
+            {% if meetings %}
+            <div class="section">
+                <h2 class="section-title">🎙️ 会议记录</h2>
+                {% for meeting in meetings %}
+                <div class="meeting-summary">
+                    <h4>{{ meeting.title }}</h4>
+                    <div class="time">⏰ {{ meeting.time }} | ⏱️ {{ meeting.duration }}</div>
+                    <div class="participants">
+                        {% for participant in meeting.participants %}
+                        <span class="participant">{{ participant }}</span>
+                        {% endfor %}
+                    </div>
+                    <p>{{ meeting.summary }}</p>
+                    {% if meeting.key_decisions %}
+                    <div style="margin-top: 10px; font-size: 14px;">
+                        <strong>关键决策:</strong>
+                        <ul style="padding-left: 20px; margin-top: 5px;">
+                            {% for decision in meeting.key_decisions %}
+                            <li>{{ decision }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- 时间线 -->
+            <div class="section">
+                <h2 class="section-title">📅 时间线</h2>
+                <div class="timeline">
+                    {% for item in timeline %}
+                    <div class="timeline-item">
+                        <div class="timeline-time">{{ item.time }}</div>
+                        <div class="timeline-content">{{ item.content }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- 每小时详情链接 -->
+            <div class="section">
+                <h2 class="section-title">📁 每小时详细日志</h2>
+                <div class="hourly-links">
+                    {% for hour in hourly_logs %}
+                    <a href="{{ hour.link }}" class="hourly-link {{ 'has-data' if hour.has_data }}">
+                        {{ hour.time }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- 待办事项 -->
+            {% if todos %}
+            <div class="section">
+                <h2 class="section-title">📋 待办事项</h2>
+                <ul style="padding-left: 20px;">
+                    {% for todo in todos %}
+                    <li style="margin-bottom: 8px; {% if todo.done %}text-decoration: line-through; color: #999;{% endif %}">
+                        {{ todo.text }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="footer">
+            <p>由 ScreenLog.py 自动生成 | {{ version }}</p>
+            <p>报告生成时间: {{ generated_at }}</p>
+            <p>本报告基于 AI 分析，仅供参考</p>
+        </div>
+    </div>
+</body>
+</html>

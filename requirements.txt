@@ -1,0 +1,23 @@
+# ScreenLog.py Dependencies
+# Core functionality
+mss>=9.0.0
+Pillow>=10.0.0
+pyaudio>=0.2.14
+sounddevice>=0.4.6
+soundfile>=0.12.1
+openai-whisper>=20231117
+anthropic>=0.25.0
+schedule>=1.2.0
+Jinja2>=3.1.0
+python-dotenv>=1.0.0
+PyYAML>=6.0.1
+
+# Optional: Local LLM support
+# ollama>=0.1.0
+
+# Optional: System tray (Windows)
+# pystray>=0.19.5
+
+# Development
+pytest>=8.0.0
+pytest-cov>=4.1.0

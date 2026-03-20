@@ -90,16 +90,18 @@ class VectorDatabase:
             )
 
     def _init_embedder(self) -> None:
-        """Initialize sentence transformer for embeddings."""
-        try:
-            from sentence_transformers import SentenceTransformer
+        """Initialize embedder for embeddings (Zhipu API or local model)."""
+        import os
+        from .embedder import Embedder
 
-            self.embedder = SentenceTransformer(self.embedding_model_name)
+        # Check for Zhipu API key
+        api_key = os.environ.get("ZHIPU_API_KEY")
 
-        except ImportError:
-            raise ImportError(
-                "sentence-transformers not installed. Install with: pip install sentence-transformers"
-            )
+        # Use Zhipu API if available, otherwise local model
+        if api_key:
+            self.embedder = Embedder(model_name="zhipu", api_key=api_key)
+        else:
+            self.embedder = Embedder(model_name=self.embedding_model_name)
 
     def add_documents(
         self,
@@ -138,11 +140,7 @@ class VectorDatabase:
             ]
 
             # Generate embeddings
-            embeddings = self.embedder.encode(
-                contents,
-                show_progress_bar=False,
-                convert_to_numpy=True,
-            ).tolist()
+            embeddings = self.embedder.embed(contents)
 
             # Add to collection
             self.collection.add(
@@ -173,11 +171,7 @@ class VectorDatabase:
             List of search results
         """
         # Generate query embedding
-        query_embedding = self.embedder.encode(
-            [query_text],
-            show_progress_bar=False,
-            convert_to_numpy=True,
-        ).tolist()[0]
+        query_embedding = self.embedder.embed_single(query_text)
 
         # Query collection
         results = self.collection.query(

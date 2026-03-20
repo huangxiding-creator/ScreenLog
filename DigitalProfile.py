@@ -428,7 +428,7 @@ Examples:
     try:
         if args.scan:
             result = app.scan(paths)
-            print(f"\n📊 Scan Summary:")
+            print(f"\n[Scan Summary]")
             print(f"   Total files: {result['summary']['total_files']}")
             print(f"   Total size: {result['summary']['total_size_mb']} MB")
 
@@ -438,7 +438,7 @@ Examples:
                 profile_data,
                 open_browser=not args.no_browser,
             )
-            print(f"\n📄 Reports generated:")
+            print(f"\n[Reports generated]")
             print(f"   HTML: {reports['html']}")
             print(f"   Markdown: {reports['markdown']}")
 
@@ -447,17 +447,17 @@ Examples:
                 paths,
                 open_browser=not args.no_browser,
             )
-            print(f"\n✅ Full pipeline complete!")
+            print(f"\n[Full pipeline complete!]")
             print(f"   Files scanned: {results['scan']['total_files']}")
             print(f"   Chunks indexed: {results['index']['total_chunks']}")
             print(f"   Report: {results['reports']['html']}")
 
         elif args.ask:
             answer = app.ask(args.ask)
-            print(f"\n💡 Answer (confidence: {answer['confidence']:.0%}):")
+            print(f"\n[Answer] (confidence: {answer['confidence']:.0%}):")
             print(f"   {answer['answer']}")
             if answer.get("sources"):
-                print(f"\n📚 Sources:")
+                print(f"\n[Sources]")
                 for src in answer["sources"][:3]:
                     print(f"   - {src['source']}")
 
@@ -466,7 +466,7 @@ Examples:
 
         elif args.stats:
             stats = app.vector_db.get_stats()
-            print(f"\n📊 Database Statistics:")
+            print(f"\n[Database Statistics]")
             print(f"   Total chunks: {stats['total_chunks']}")
             print(f"   Collection: {stats['collection_name']}")
             print(f"   Embedding model: {stats['embedding_model']}")

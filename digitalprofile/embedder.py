@@ -3,8 +3,12 @@
 """Document chunker and embedder for DigitalProfile."""
 
 import re
-from typing import List, Generator
+import os
+import logging
+from typing import List, Optional
 from dataclasses import dataclass
+
+logger = logging.getLogger("DigitalProfile.Embedder")
 
 
 @dataclass
@@ -140,30 +144,65 @@ class DocumentChunker:
 
 
 class Embedder:
-    """Generate embeddings for text chunks."""
+    """Generate embeddings for text chunks using Zhipu API or local model."""
 
-    def __init__(self, model_name: str = "all-MiniLM-L6-v2"):
+    def __init__(
+        self,
+        model_name: str = "zhipu",
+        api_key: Optional[str] = None,
+        use_local: bool = False,
+    ):
         """Initialize embedder.
 
         Args:
-            model_name: Name of the sentence transformer model
+            model_name: Name of the embedding model or "zhipu" for API
+            api_key: Zhipu API key (required if using zhipu)
+            use_local: Force use local model
         """
         self.model_name = model_name
+        self.api_key = api_key or os.environ.get("ZHIPU_API_KEY")
+        self.use_local = use_local
         self._model = None
+        self._zhipu_client = None
 
-    @property
-    def model(self):
-        """Lazy load the model."""
-        if self._model is None:
-            try:
-                from sentence_transformers import SentenceTransformer
-                self._model = SentenceTransformer(self.model_name)
-            except ImportError:
-                raise ImportError(
-                    "sentence-transformers not installed. "
-                    "Install with: pip install sentence-transformers"
-                )
-        return self._model
+        # Check if we should use Zhipu API
+        if model_name == "zhipu" or (not use_local and self.api_key):
+            self._init_zhipu()
+        else:
+            self._init_local(model_name)
+
+    def _init_zhipu(self):
+        """Initialize Zhipu embedding client."""
+        if not self.api_key:
+            logger.warning("No Zhipu API key provided, falling back to simple embedding")
+            self._use_simple = True
+            return
+
+        try:
+            from zhipuai import ZhipuAI
+            self._zhipu_client = ZhipuAI(api_key=self.api_key)
+            self._use_simple = False
+            logger.info("Initialized Zhipu embedding client")
+        except ImportError:
+            logger.warning("zhipuai not installed, using simple embedding")
+            self._use_simple = True
+        except Exception as e:
+            logger.warning(f"Failed to initialize Zhipu client: {e}, using simple embedding")
+            self._use_simple = True
+
+    def _init_local(self, model_name: str):
+        """Initialize local embedding model."""
+        try:
+            from sentence_transformers import SentenceTransformer
+            self._model = SentenceTransformer(model_name)
+            self._use_simple = False
+            logger.info(f"Initialized local embedding model: {model_name}")
+        except ImportError:
+            logger.warning("sentence-transformers not installed, using simple embedding")
+            self._use_simple = True
+        except Exception as e:
+            logger.warning(f"Failed to load local model: {e}, using simple embedding")
+            self._use_simple = True
 
     def embed(self, texts: List[str]) -> List[List[float]]:
         """Generate embeddings for texts.
@@ -174,12 +213,67 @@ class Embedder:
         Returns:
             List of embedding vectors
         """
-        embeddings = self.model.encode(
-            texts,
-            show_progress_bar=False,
-            convert_to_numpy=True,
-        )
-        return embeddings.tolist()
+        if self._use_simple:
+            return self._simple_embed(texts)
+
+        if self._zhipu_client:
+            return self._zhipu_embed(texts)
+
+        if self._model:
+            embeddings = self._model.encode(
+                texts,
+                show_progress_bar=False,
+                convert_to_numpy=True,
+            )
+            return embeddings.tolist()
+
+        # Fallback to simple embedding
+        return self._simple_embed(texts)
+
+    def _zhipu_embed(self, texts: List[str]) -> List[List[float]]:
+        """Generate embeddings using Zhipu API."""
+        embeddings = []
+        for text in texts:
+            try:
+                response = self._zhipu_client.embeddings.create(
+                    model="embedding-3",
+                    input=text,
+                )
+                embeddings.append(response.data[0].embedding)
+            except Exception as e:
+                logger.warning(f"Zhipu embedding failed: {e}, using simple embedding for this text")
+                embeddings.append(self._simple_embed_single(text))
+        return embeddings
+
+    def _simple_embed(self, texts: List[str]) -> List[List[float]]:
+        """Simple embedding using text hashing (fallback)."""
+        return [self._simple_embed_single(text) for text in texts]
+
+    def _simple_embed_single(self, text: str, dim: int = 384) -> List[float]:
+        """Generate simple embedding for single text using hash."""
+        import hashlib
+
+        # Create a simple embedding based on text hash
+        # This is a fallback when no model is available
+        text_hash = hashlib.sha256(text.encode()).hexdigest()
+
+        # Convert hash to float vector
+        embedding = []
+        for i in range(dim):
+            # Use parts of the hash to generate values
+            chunk = text_hash[i % len(text_hash): (i % len(text_hash)) + 4]
+            if chunk:
+                val = int(chunk, 16) / 65535.0 - 0.5
+            else:
+                val = 0.0
+            embedding.append(val)
+
+        # Normalize
+        magnitude = sum(x * x for x in embedding) ** 0.5
+        if magnitude > 0:
+            embedding = [x / magnitude for x in embedding]
+
+        return embedding
 
     def embed_single(self, text: str) -> List[float]:
         """Generate embedding for single text.

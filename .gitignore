@@ -73,3 +73,7 @@ desktop.ini
 *.tmp
 *.temp
 *.bak
+
+# Profile output (generated)
+profile_output/
+!profile_output/.gitkeep

@@ -35,7 +35,7 @@ zhipuai>=2.0.0
 jinja2>=3.1.0
 
 # Database
-sqlite-utils>=3.35.0
+sqlite-utils>=3.39
 
 # Progress & CLI
 tqdm>=4.66.0

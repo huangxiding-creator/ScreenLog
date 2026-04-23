@@ -18,7 +18,7 @@ markdown>=3.4.0
 chardet>=5.0.0
 
 # OCR
-pytesseract>=0.3.10
+pytesseract>=0.3.13
 Pillow>=10.0.0
 
 # Code Parsing

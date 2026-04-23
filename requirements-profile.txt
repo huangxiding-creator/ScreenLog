@@ -39,7 +39,7 @@ sqlite-utils>=3.35.0
 
 # Progress & CLI
 tqdm>=4.66.0
-click>=8.1.0
+click>=8.3.3
 
 # Utilities
 python-magic-bin>=0.4.14;sys_platform=='win32'
